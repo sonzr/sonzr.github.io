@@ -1,0 +1,11 @@
+{
+  "hero": {
+    "photo": "assets/img/sonzr-editorial.jpg",
+    "alt": "Retrato editorial de Son ZR (Everson dos Santos)",
+    "caption": "Everson dos Santos (Son ZR) — Foto: Lente da Kria"
+  },
+  "sync": {
+    "googleSheetCsvUrl": "",
+    "note": "Cole aqui o link CSV publicado do Google Sheets (Arquivo > Compartilhar > Publicar na Web > CSV) para o Explorador de Acervo atualizar automaticamente."
+  }
+}

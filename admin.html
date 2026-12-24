@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso Restrito — SON ZR Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-main { padding-block: 2.5rem 4rem; }
+    .lock-screen {
+      max-width: 480px;
+      margin: 4rem auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+    .lock-screen h1 { font-size: 1.6rem; margin-bottom: 0.45rem; }
+    .lock-badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent-text); margin-bottom: 0.65rem;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    .form-full { grid-column: 1 / -1; }
+    .field { margin-bottom: 0.85rem; }
+    .form-grid .field { margin-bottom: 0; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 0.55rem 0.7rem; font-size: 0.9rem; font-family: inherit;
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .status-bar {
+      padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); font-size: 0.9rem; margin-bottom: 1.5rem;
+    }
+    .status-bar.ok { border-color: #22c55e; color: #bbf7d0; }
+    .status-bar.err { border-color: #ef4444; color: #fecaca; }
+    .slot-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 1rem;
+      background: var(--bg); margin-bottom: 0.9rem;
+    }
+    .slot-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.75rem; margin-bottom: 0.8rem;
+    }
+    .slot-head label { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .hero-preview {
+      max-width: 240px; border-radius: 8px; border: 1px solid var(--border);
+      display: block; margin-top: 0.75rem;
+    }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.15rem; }
+    .mini-list { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .mini-list-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .mini-list-row:last-child { border-bottom: none; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+    .lock-note { font-size: 0.82rem; color: var(--text-muted); margin-top: 1rem; }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">SON ZR</span>
+        <span class="brand-sub">Admin</span>
+      </a>
+      <nav class="primary-nav" style="display:flex;">
+        <a href="index.html">&larr; Voltar ao Portfólio</a>
+        <button type="button" id="btn-logout" class="btn btn-secondary btn-sm" hidden>Sair / Bloquear</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- TELA DE BLOQUEIO / AUTENTICAÇÃO -->
+  <section id="lock-screen" class="lock-screen" aria-labelledby="lock-title">
+    <span class="lock-badge">Acesso Restrito · Proprietário</span>
+    <h1 id="lock-title">Desbloquear Painel Admin</h1>
+    <p class="muted" id="lock-desc" style="margin-bottom:1.25rem;">
+      Apenas o proprietário do repositório GitHub consegue entrar e publicar alterações. O token é validado diretamente nos servidores do GitHub.
+    </p>
+
+    <div id="lock-status" class="status-bar" hidden role="alert"></div>
+
+    <!-- MODO 1: DESBLOQUEAR COM PIN (quando já salvou token criptografado neste aparelho) -->
+    <form id="form-pin-unlock" hidden>
+      <div class="field">
+        <label for="unlock-pin">Seu PIN de acesso (este aparelho)</label>
+        <input id="unlock-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Digite seu PIN" required>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Entrar com PIN</button>
+        <button type="button" id="btn-switch-token" class="btn btn-secondary">Trocar Token</button>
+      </div>
+    </form>
+
+    <!-- MODO 2: LOGIN COM GITHUB TOKEN + CRIAÇÃO DE PIN -->
+    <form id="form-token-login">
+      <div class="form-grid">
+        <div class="field">
+          <label for="login-owner">Usuário GitHub</label>
+          <input id="login-owner" type="text" value="sonzr" required>
+        </div>
+        <div class="field">
+          <label for="login-repo">Repositório</label>
+          <input id="login-repo" type="text" value="sonzr.github.io" required>
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.85rem;">
+        <label for="login-token">GitHub Personal Access Token (PAT)</label>
+        <input id="login-token" type="password" autocomplete="off" placeholder="github_pat_..." required>
+      </div>
+      <div class="field">
+        <label for="login-pin">Criar PIN rápido (4 a 8 dígitos) para criptografar o token neste aparelho</label>
+        <input id="login-pin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Ex.: 2026" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Validar no GitHub e Entrar</button>
+    </form>
+
+    <div id="local-preview-box" hidden>
+      <hr class="divider">
+      <p class="lock-note" style="margin-top:0;">
+        Ambiente local (<code>localhost</code>) detectado: se ainda não criou o repositório no GitHub, você pode entrar em modo de rascunho local (apenas download de arquivos JSON).
+      </p>
+      <button type="button" id="btn-local-mode" class="btn btn-secondary btn-sm" style="margin-top:0.6rem;">Entrar em Modo Local (somente localhost)</button>
+    </div>
+
+    <p class="lock-note">
+      Segurança: nenhuma senha ou token existe no código do site. Seu token é criptografado com AES-GCM usando o seu PIN e fica apenas neste dispositivo.
+    </p>
+  </section>
+
+  <!-- PAINEL ADMIN (OCULTO ATÉ AUTENTICAR) -->
+  <main id="admin-app" class="container admin-main" hidden>
+    <header class="section-head">
+      <p class="eyebrow">Gestão de Conteúdo Autenticada</p>
+      <h1>Painel de Administrador</h1>
+      <p class="section-desc">
+        Atualize a foto principal, gerencie os <strong>9+ slots do Dossiê para Editais</strong>, adicione novas ações ao acervo ou conecte o Google Sheets para atualização automática.
+      </p>
+    </header>
+
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite">
+      Carregando dados atuais do portfólio...
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Seções do Painel Admin">
+      <button type="button" role="tab" aria-selected="true" aria-controls="adm-config" id="btn-adm-config" class="tab-btn active">1. Publicação &amp; Sync</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="adm-hero" id="btn-adm-hero" class="tab-btn">2. Foto Inicial</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="adm-dossie" id="btn-adm-dossie" class="tab-btn">3. Dossiê (9+ Slots)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="adm-acervo" id="btn-adm-acervo" class="tab-btn">4. Nova Ação (Acervo)</button>
+    </div>
+
+    <!-- ABA 1: CONEXÃO GITHUB + GOOGLE SHEETS -->
+    <section id="adm-config" role="tabpanel" aria-labelledby="btn-adm-config" class="panel tab-panel active">
+      <h3>Repositório Conectado</h3>
+      <div class="form-grid" style="margin-top:0.75rem;">
+        <div class="field">
+          <label for="gh-owner">Usuário GitHub</label>
+          <input id="gh-owner" type="text" value="sonzr">
+        </div>
+        <div class="field">
+          <label for="gh-repo">Repositório</label>
+          <input id="gh-repo" type="text" value="sonzr.github.io">
+        </div>
+        <div class="field">
+          <label for="gh-branch">Branch</label>
+          <input id="gh-branch" type="text" value="main">
+        </div>
+        <div class="field">
+          <label for="gh-path-prefix">Pasta base no repo (vazio se na raiz)</label>
+          <input id="gh-path-prefix" type="text" value="">
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.75rem;">Sincronização Automática com Google Sheets</h3>
+      <p class="muted" style="margin-bottom:0.85rem;">
+        No Google Sheets da planilha <em>Catálogo de Portfólio - Son ZR</em>, vá em <strong>Arquivo &rarr; Compartilhar &rarr; Publicar na Web &rarr; Formato CSV</strong> e cole o link abaixo. Toda nova linha adicionada na planilha aparecerá automaticamente no site.
+      </p>
+      <div class="field">
+        <label for="sheet-csv-url">URL CSV publicada do Google Sheets (opcional)</label>
+        <input id="sheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="btn-publish-config" class="btn btn-primary">Publicar config.json no GitHub</button>
+        <button type="button" id="btn-dl-config" class="btn btn-secondary">Baixar config.json</button>
+        <button type="button" id="btn-clear-vault" class="btn btn-secondary">Remover PIN salvo deste aparelho</button>
+      </div>
+    </section>
+
+    <!-- ABA 2: FOTO INICIAL (HERO) -->
+    <section id="adm-hero" role="tabpanel" aria-labelledby="btn-adm-hero" class="panel tab-panel" hidden>
+      <h3>Trocar Foto Principal do Início</h3>
+      <p class="muted" style="margin-bottom:1rem;">
+        Escolha uma foto recente do celular ou computador. Ela é redimensionada e otimizada automaticamente para web (largura máx. 960px) antes do envio.
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="hero-file">Selecionar nova foto (JPG/PNG/WebP)</label>
+          <input id="hero-file" type="file" accept="image/*">
+        </div>
+        <div class="field">
+          <label for="hero-caption-input">Legenda / Crédito da foto</label>
+          <input id="hero-caption-input" type="text" placeholder="Everson dos Santos (Son ZR) — Foto: ...">
+        </div>
+      </div>
+      <img id="hero-preview" class="hero-preview" src="assets/img/sonzr-editorial.jpg" alt="Pré-visualização da foto inicial">
+      <div class="actions-row">
+        <button type="button" id="btn-publish-hero" class="btn btn-primary">Publicar Nova Foto no GitHub</button>
+        <button type="button" id="btn-dl-hero" class="btn btn-secondary">Baixar Foto Otimizada (.jpg)</button>
+      </div>
+    </section>
+
+    <!-- ABA 3: DOSSIÊ PARA EDITAIS (9+ SLOTS) -->
+    <section id="adm-dossie" role="tabpanel" aria-labelledby="btn-adm-dossie" class="panel tab-panel" hidden>
+      <div class="panel-head-between">
+        <div>
+          <h3>Dossiê para Editais &amp; Contratação Direta</h3>
+          <p class="muted">Sem limite técnico de arquivos — comece com 9 slots prontos e adicione mais quando precisar.</p>
+        </div>
+        <button type="button" id="btn-add-slot" class="btn btn-secondary btn-sm">+ Adicionar Slot</button>
+      </div>
+
+      <div id="slots-container"></div>
+
+      <div class="actions-row">
+        <button type="button" id="btn-publish-dossie" class="btn btn-primary">Publicar Dossiê no GitHub</button>
+        <button type="button" id="btn-dl-dossie" class="btn btn-secondary">Baixar dossie.json</button>
+      </div>
+    </section>
+
+    <!-- ABA 4: ADICIONAR AÇÃO AO ACERVO -->
+    <section id="adm-acervo" role="tabpanel" aria-labelledby="btn-adm-acervo" class="panel tab-panel" hidden>
+      <h3>Adicionar Nova Ação ao Explorador do Acervo</h3>
+      <form id="form-nova-acao" class="form-grid" style="margin-top:1rem;">
+        <div class="field">
+          <label for="a-id">ID (automático)</label>
+          <input id="a-id" type="text" required>
+        </div>
+        <div class="field">
+          <label for="a-ano">Ano</label>
+          <input id="a-ano" type="number" value="2026" required>
+        </div>
+        <div class="field form-full">
+          <label for="a-nome">Nome da Ação / Projeto</label>
+          <input id="a-nome" type="text" placeholder="Ex.: Oficina H² nas Escolas — E.M. ..." required>
+        </div>
+        <div class="field">
+          <label for="a-data">Data / Período</label>
+          <input id="a-data" type="text" placeholder="Ex.: 15/08/2026">
+        </div>
+        <div class="field">
+          <label for="a-tipo">Tipo de Ação</label>
+          <input id="a-tipo" type="text" value="Oficina / Ação Educativa" required>
+        </div>
+        <div class="field">
+          <label for="a-fonte-cat">Categoria de Financiamento</label>
+          <select id="a-fonte-cat">
+            <option value="Edital / Fomento Público">Edital / Fomento Público</option>
+            <option value="Contratação MEI / Empresa">Contratação MEI / Empresa</option>
+            <option value="Parceria Institucional">Parceria Institucional</option>
+            <option value="Independente / Próprio">Independente / Próprio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="a-mecanismo">Mecanismo / Edital / Contrato</label>
+          <input id="a-mecanismo" type="text" placeholder="Ex.: PNAB RJ / Contratação MEI">
+        </div>
+        <div class="field">
+          <label for="a-parceiros">Parceiros / Coletivo</label>
+          <input id="a-parceiros" type="text" placeholder="Ex.: Prefeitura / Escola / Empresa">
+        </div>
+        <div class="field">
+          <label for="a-territorio">Município / Território</label>
+          <input id="a-territorio" type="text" value="Itaboraí/RJ" required>
+        </div>
+        <div class="field">
+          <label for="a-publico">Público Atendido</label>
+          <input id="a-publico" type="text" placeholder="Ex.: 80 estudantes">
+        </div>
+        <div class="field">
+          <label for="a-funcao">Função do Artista</label>
+          <input id="a-funcao" type="text" value="Oficineiro / Educador">
+        </div>
+        <div class="field form-full">
+          <label for="a-impacto">Desdobramentos &amp; Impacto</label>
+          <textarea id="a-impacto" placeholder="Resumo do impacto cultural/educativo..."></textarea>
+        </div>
+        <div class="field form-full">
+          <label for="a-link">Link da Comprovação (Drive, Instagram, YouTube ou site)</label>
+          <input id="a-link" type="url" placeholder="https://...">
+        </div>
+        <div class="actions-row form-full">
+          <button type="submit" class="btn btn-primary">+ Adicionar à Lista</button>
+          <button type="button" id="btn-publish-catalogo" class="btn btn-secondary">Publicar Catálogo no GitHub</button>
+          <button type="button" id="btn-dl-catalogo" class="btn btn-secondary">Baixar catalogo.json</button>
+        </div>
+      </form>
+
+      <h4 class="subhead" style="margin-top:1.75rem;">Últimas ações no catálogo (<span id="adm-total-acoes">0</span>)</h4>
+      <div id="adm-acoes-list" class="mini-list"></div>
+    </section>
+  </main>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

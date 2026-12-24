@@ -1,0 +1,76 @@
+{
+  "slots": [
+    {
+      "id": "doc-01",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Currículo Cultural Profissional",
+      "descricao": "4 páginas · Trajetória técnica e institucional",
+      "url": "assets/docs/Curriculo_Cultural_SonZR.pdf"
+    },
+    {
+      "id": "doc-02",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Portfólio Visual Son ZR 2026",
+      "descricao": "10 páginas · Linha do tempo e QR Codes",
+      "url": "assets/docs/Portfolio_SonZR_2026.pdf"
+    },
+    {
+      "id": "doc-03",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Aprovação PNAB RJ — Territórios em Foco",
+      "descricao": "Comprovante oficial (R$ 40.000,00)",
+      "url": "assets/docs/Comprovante_PNAB_RJ_Oficina_HipHop.pdf"
+    },
+    {
+      "id": "doc-04",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Certificado Caminhos Criativos (2025)",
+      "descricao": "MinC / SECEC-RJ / Instituto Futuros",
+      "url": "assets/docs/Certificado_Caminhos_Criativos_MinC_SECEC.pdf"
+    },
+    {
+      "id": "doc-05",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Certificado Editais Aldir Blanc 2 (2024)",
+      "descricao": "Elaboração de projetos e prestação de contas",
+      "url": "assets/docs/Certificado_Elaboracao_Projetos_AldirBlanc2.pdf"
+    },
+    {
+      "id": "doc-06",
+      "ativo": true,
+      "tipo": "DRIVE",
+      "titulo": "Planilha Catálogo Geral (58 Ações)",
+      "descricao": "Base relacional completa no Google Sheets",
+      "url": "https://docs.google.com/spreadsheets/d/1OXPi0PSXqz3G_alWqObFoaZX67oIyHzsQpGqd8i2oXU/edit"
+    },
+    {
+      "id": "doc-07",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "CCMEI Oficial — ProduSon Cultural",
+      "descricao": "Certificado de Condição de MEI (CNPJ Ativo)",
+      "url": "assets/docs/CCMEI_ProduSon_Cultural.pdf"
+    },
+    {
+      "id": "doc-08",
+      "ativo": true,
+      "tipo": "PDF",
+      "titulo": "Apostila Oficina Rap/MC (Petrobras)",
+      "descricao": "Material pedagógico — Hip-Hop na Comunidade",
+      "url": "https://drive.google.com/file/d/19E5nO02gHWfNvxKHb_uPdwPxJ2mx8vgp/view?usp=drivesdk"
+    },
+    {
+      "id": "doc-09",
+      "ativo": false,
+      "tipo": "PDF",
+      "titulo": "Certificado Petrobras / Mineral Engenharia",
+      "descricao": "Slot reservado — anexe pelo Painel Admin quando digitalizado",
+      "url": ""
+    }
+  ]
+}
